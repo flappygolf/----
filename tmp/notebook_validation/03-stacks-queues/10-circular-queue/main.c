@@ -1,0 +1,76 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <assert.h>
+
+#define CIRCULAR_QUEUE_CAPACITY 5
+
+struct CircularQueue {
+    int data[CIRCULAR_QUEUE_CAPACITY];
+    int front;
+    int rear;
+    int size;
+};
+
+void initCircularQueue(struct CircularQueue* queue) {
+    queue->front = 0;
+    queue->rear = 0;
+    queue->size = 0;
+}
+
+int dequeueCircularQueue(struct CircularQueue* queue, int* out) {
+    if (queue->size == 0) {
+        return 0;
+    }
+    *out = queue->data[queue->front];
+    queue->front = (queue->front + 1) % CIRCULAR_QUEUE_CAPACITY;
+    queue->size--;
+    return 1;
+}
+
+int enqueueCircularQueue(struct CircularQueue* queue, int value) {
+    // 提示：入队时把 value 写到 rear 指向的位置，再让 rear 环形前进。
+    // 队满的判断条件是 size 是否已经达到容量上限。
+
+    // ========== START ==========
+
+    if (queue->size >= CIRCULAR_QUEUE_CAPACITY) {
+        return 0;
+    }
+    queue->data[queue->rear] = value;
+    queue->rear = (queue->rear + 1) % CIRCULAR_QUEUE_CAPACITY;
+    queue->size++;
+    return 1;
+
+
+    // ==========  END  ==========
+}
+
+int main(void) {
+    struct CircularQueue queue;
+    int out;
+
+    initCircularQueue(&queue);
+
+    printf("开始评测：循环队列入队\n");
+
+    assert(enqueueCircularQueue(&queue, 10) == 1 && "测试失败：10 应入队成功");
+    assert(enqueueCircularQueue(&queue, 20) == 1 && "测试失败：20 应入队成功");
+    assert(enqueueCircularQueue(&queue, 30) == 1 && "测试失败：30 应入队成功");
+
+    assert(dequeueCircularQueue(&queue, &out) == 1 && out == 10 && "测试失败：应先出队 10");
+    assert(dequeueCircularQueue(&queue, &out) == 1 && out == 20 && "测试失败：应再出队 20");
+
+    assert(enqueueCircularQueue(&queue, 40) == 1 && "测试失败：40 应入队成功");
+    assert(enqueueCircularQueue(&queue, 50) == 1 && "测试失败：50 应入队成功");
+    assert(enqueueCircularQueue(&queue, 60) == 1 && "测试失败：60 应入队成功");
+    assert(enqueueCircularQueue(&queue, 70) == 1 && "测试失败：70 应入队成功");
+    assert(enqueueCircularQueue(&queue, 80) == 0 && "测试失败：循环队列已满时应返回 0");
+
+    assert(dequeueCircularQueue(&queue, &out) == 1 && out == 30 && "测试失败：应按 FIFO 出队 30");
+    assert(dequeueCircularQueue(&queue, &out) == 1 && out == 40 && "测试失败：应按 FIFO 出队 40");
+
+    printf("测试通过：循环队列入队\n");
+    return 0;
+}
+
+
